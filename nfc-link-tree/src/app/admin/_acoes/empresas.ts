@@ -219,6 +219,11 @@ export async function uploadAvatarEmpresa(formData: FormData): Promise<Resultado
 
 // ---------- Links ----------
 
+// Tetos por empresa: sem eles, um script repetindo a ação incha o banco e
+// deixa a página pública e a de edição pesadas.
+const MAX_LINKS_POR_EMPRESA = 50;
+const MAX_REDES_POR_EMPRESA = 20;
+
 export async function adicionarLink(_: EstadoAcao, formData: FormData): Promise<EstadoAcao> {
   const empresaId = texto(formData, "empresaId");
   await exigirAcessoEmpresa(empresaId);
@@ -226,6 +231,9 @@ export async function adicionarLink(_: EstadoAcao, formData: FormData): Promise<
     const slug = await slugDaEmpresa(empresaId);
     const label = obrigatorio(texto(formData, "label"), "Texto do link", 120);
     const url = validarUrl(texto(formData, "url"), "URL do link", ESQUEMAS_LINK);
+    if ((await prisma.link.count({ where: { empresaId } })) >= MAX_LINKS_POR_EMPRESA) {
+      throw new ErroValidacao(`Limite de ${MAX_LINKS_POR_EMPRESA} links por empresa atingido.`);
+    }
 
     let ordem = lerOrdem(formData);
     if (ordem === null) {
@@ -286,6 +294,9 @@ export async function adicionarRedeSocial(_: EstadoAcao, formData: FormData): Pr
   await exigirAcessoEmpresa(empresaId);
   return executarAcao(async () => {
     const slug = await slugDaEmpresa(empresaId);
+    if ((await prisma.redeSocial.count({ where: { empresaId } })) >= MAX_REDES_POR_EMPRESA) {
+      throw new ErroValidacao(`Limite de ${MAX_REDES_POR_EMPRESA} redes sociais por empresa atingido.`);
+    }
     await prisma.redeSocial.create({
       data: {
         empresaId,
