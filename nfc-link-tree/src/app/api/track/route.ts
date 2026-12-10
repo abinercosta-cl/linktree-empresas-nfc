@@ -1,25 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { ipDoCliente } from "@/lib/ip-cliente";
 
 const RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_WINDOW_MS = 60_000;
-
-function getClientIp(request: NextRequest): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
 
 function isOptionalString(value: unknown): value is string | null | undefined {
   return value === undefined || value === null || typeof value === "string";
 }
 
 export async function POST(request: NextRequest) {
+  // Prefixo próprio: sem ele, um IP forjado como "login:<email>" mexeria no
+  // contador de login daquele administrador.
   const { allowed, retryAfterSeconds } = checkRateLimit(
-    getClientIp(request),
+    `track:${ipDoCliente(request.headers)}`,
     RATE_LIMIT_MAX,
     RATE_LIMIT_WINDOW_MS
   );
