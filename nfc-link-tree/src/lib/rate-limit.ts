@@ -10,12 +10,19 @@ export function checkRateLimit(key: string, limit: number, windowMs: number) {
     for (const [storedKey, entry] of windows) {
       if (entry.resetAt <= now) windows.delete(storedKey);
     }
-    if (windows.size >= MAX_KEYS) windows.clear();
+    // Nunca limpa tudo: isso zeraria os bloqueios de login ainda ativos.
+    // O Map guarda a ordem de inserção, então os primeiros são os mais antigos.
+    for (const storedKey of windows.keys()) {
+      if (windows.size < MAX_KEYS) break;
+      windows.delete(storedKey);
+    }
   }
 
   const current = windows.get(key);
 
   if (!current || current.resetAt <= now) {
+    // delete + set leva a janela renovada para o fim da ordem de inserção.
+    windows.delete(key);
     windows.set(key, { count: 1, resetAt: now + windowMs });
     return { allowed: true, retryAfterSeconds: 0 };
   }
