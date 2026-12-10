@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
+import { ipDoCliente } from "@/lib/ip-cliente";
 
 declare module "next-auth" {
   interface Session {
@@ -29,15 +30,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         senha: { label: "Senha", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const email = String(credentials?.email ?? "").trim().toLowerCase();
         const senha = String(credentials?.senha ?? "");
         if (!email || !senha) return null;
 
-        // Bloqueia o email após LOGIN_LIMITE tentativas na janela (força bruta).
-        // A tentativa conta antes do bcrypt: se contasse só depois, requisições
-        // paralelas passariam todas pela conferência com o contador ainda baixo.
-        const chave = `login:${email}`;
+        // Bloqueia o par IP + email após LOGIN_LIMITE tentativas na janela (força
+        // bruta). Só pelo email, qualquer pessoa trancaria o administrador do lado
+        // de fora errando a senha dele. A tentativa conta antes do bcrypt: se
+        // contasse só depois, requisições paralelas passariam todas pela
+        // conferência com o contador ainda baixo.
+        const chave = `login:${ipDoCliente(request.headers)}:${email}`;
         if (!checkRateLimit(chave, LOGIN_LIMITE, LOGIN_JANELA_MS).allowed) return null;
 
         const admin = await prisma.administrador.findUnique({ where: { email } });
