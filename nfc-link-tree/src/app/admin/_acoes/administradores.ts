@@ -71,16 +71,31 @@ export async function removerAdministrador(_: EstadoAcao, formData: FormData): P
     if (id === adminAtual.id) {
       throw new ErroValidacao("Você não pode remover a si mesmo.");
     }
-    const alvo = await prisma.administrador.findUnique({ where: { id }, select: { role: true } });
-    if (!alvo) throw new ErroValidacao("Administrador não encontrado.");
-    // Clientes não administram o painel: o que precisa sobrar é um ADMIN.
-    if (alvo.role === "ADMIN") {
-      const totalAdmins = await prisma.administrador.count({ where: { role: "ADMIN" } });
-      if (totalAdmins <= 1) throw new ErroValidacao("O painel precisa de pelo menos um administrador da Quantum.");
-    }
+    // Conferência e remoção na mesma transação Serializable: duas remoções
+    // simultâneas não podem ver "2 ADMINs" e apagar um cada, zerando o painel.
+    // Nesse caso o banco aborta uma delas (P2034).
+    try {
+      await prisma.$transaction(
+        async (tx) => {
+          const alvo = await tx.administrador.findUnique({ where: { id }, select: { role: true } });
+          if (!alvo) throw new ErroValidacao("Administrador não encontrado.");
+          // Clientes não administram o painel: o que precisa sobrar é um ADMIN.
+          if (alvo.role === "ADMIN") {
+            const totalAdmins = await tx.administrador.count({ where: { role: "ADMIN" } });
+            if (totalAdmins <= 1) throw new ErroValidacao("O painel precisa de pelo menos um administrador da Quantum.");
+          }
 
-    const removido = await prisma.administrador.deleteMany({ where: { id } });
-    if (removido.count === 0) throw new ErroValidacao("Administrador não encontrado.");
+          const removido = await tx.administrador.deleteMany({ where: { id } });
+          if (removido.count === 0) throw new ErroValidacao("Administrador não encontrado.");
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+        throw new ErroValidacao("Outra alteração de administradores aconteceu ao mesmo tempo. Tente novamente.");
+      }
+      throw error;
+    }
     // A sessão (JWT) do removido deixa de valer na próxima requisição:
     // exigirAdmin() confere no banco se o administrador ainda existe.
     revalidatePath("/admin/administradores");
