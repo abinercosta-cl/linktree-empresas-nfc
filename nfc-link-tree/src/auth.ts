@@ -2,7 +2,7 @@ import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit, isRateLimited } from "@/lib/rate-limit";
+import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 declare module "next-auth" {
   interface Session {
@@ -34,16 +34,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const senha = String(credentials?.senha ?? "");
         if (!email || !senha) return null;
 
-        // Bloqueia o email após LOGIN_LIMITE falhas na janela (força bruta).
+        // Bloqueia o email após LOGIN_LIMITE tentativas na janela (força bruta).
+        // A tentativa conta antes do bcrypt: se contasse só depois, requisições
+        // paralelas passariam todas pela conferência com o contador ainda baixo.
         const chave = `login:${email}`;
-        if (isRateLimited(chave, LOGIN_LIMITE)) return null;
+        if (!checkRateLimit(chave, LOGIN_LIMITE, LOGIN_JANELA_MS).allowed) return null;
 
         const admin = await prisma.administrador.findUnique({ where: { email } });
         const senhaOk = await bcrypt.compare(senha, admin?.senhaHash ?? HASH_FICTICIO);
-        if (!admin || !senhaOk) {
-          checkRateLimit(chave, LOGIN_LIMITE, LOGIN_JANELA_MS); // registra a falha
-          return null;
-        }
+        if (!admin || !senhaOk) return null;
+
+        resetRateLimit(chave); // só as falhas devem acumular
 
         return { id: admin.id, name: admin.nome, email: admin.email };
       },

@@ -35,10 +35,9 @@ export function checkRateLimit(key: string, limit: number, windowMs: number) {
   };
 }
 
-// Consulta a janela sem contar uma nova tentativa. Usado no login, onde só as
-// falhas contam (registradas com checkRateLimit): logins bem-sucedidos não
-// devem bloquear o administrador.
-export function isRateLimited(key: string, limit: number) {
-  const current = windows.get(key);
-  return !!current && current.resetAt > Date.now() && current.count >= limit;
+// Apaga a janela de uma chave. Usado no login: a tentativa é contada antes da
+// conferência da senha (para que requisições paralelas não passem do limite)
+// e um login bem-sucedido zera o contador, sem bloquear o administrador.
+export function resetRateLimit(key: string) {
+  windows.delete(key);
 }
