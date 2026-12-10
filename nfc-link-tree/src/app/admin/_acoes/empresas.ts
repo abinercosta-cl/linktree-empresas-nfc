@@ -141,6 +141,9 @@ export async function alternarAtivoEmpresa(_: EstadoAcao, formData: FormData): P
 const TIPOS_AVATAR = ["image/png", "image/jpeg", "image/jpg"];
 const TAMANHO_MAX_AVATAR = 5 * 1024 * 1024; // 5MB
 const LARGURA_MAX_AVATAR = 512;
+// Teto de pixels decodificados (o padrão do sharp é ~268M): um PNG pequeno e
+// muito comprimido pode ter dimensões enormes e esgotar a memória ao abrir.
+const PIXELS_MAX_AVATAR = 4096 * 4096;
 
 export type ResultadoUpload = { url?: string; erro?: string };
 
@@ -178,15 +181,20 @@ export async function uploadAvatarEmpresa(formData: FormData): Promise<Resultado
 
     const entrada = Buffer.from(await arquivo.arrayBuffer());
     // O mimetype vem do navegador e pode mentir: confere o formato real do conteúdo.
-    const formatoReal = await sharp(entrada)
+    // metadata() lê só o cabeçalho, sem decodificar os pixels; aqui o limite do
+    // sharp não entra para a imagem grande receber a mensagem certa abaixo.
+    const metadados = await sharp(entrada, { limitInputPixels: false })
       .metadata()
-      .then((m) => m.format)
       .catch(() => undefined);
+    const formatoReal = metadados?.format;
     if (formatoReal !== "png" && formatoReal !== "jpeg") {
       throw new ErroValidacao("O arquivo não é uma imagem PNG ou JPEG válida.");
     }
+    if (!metadados?.width || !metadados.height || metadados.width * metadados.height > PIXELS_MAX_AVATAR) {
+      throw new ErroValidacao("A imagem deve ter no máximo 4096 × 4096 pixels.");
+    }
 
-    const otimizada = await sharp(entrada)
+    const otimizada = await sharp(entrada, { limitInputPixels: PIXELS_MAX_AVATAR })
       .rotate() // aplica a orientação EXIF (fotos de celular) antes de descartar os metadados
       .resize({ width: LARGURA_MAX_AVATAR, withoutEnlargement: true })
       .webp({ quality: 80 })
