@@ -22,6 +22,7 @@ model Empresa {
   redesSociais    RedeSocial[]
   eventos         Evento[]
   administradores Administrador[]
+  placas          Placa[]
 }
 
 model Link {
@@ -74,6 +75,21 @@ model Administrador {
   empresaId String?
   empresa   Empresa?           @relation(fields: [empresaId], references: [id], onDelete: SetNull)
   criadoEm  DateTime           @default(now())
+
+  @@index([empresaId])
+}
+
+// QR de placa física impressa sem dono: aponta para /p/<codigo>, e o ADMIN
+// vincula a empresa e o destino depois da venda. Uma linha por QR.
+model Placa {
+  id         String   @id @default(cuid())
+  codigo     String   @unique // 6 caracteres, alfabeto sem 0/O/1/I
+  rotulo     String // "Google", "Instagram"...
+  destinoUrl String?
+  empresaId  String?
+  // SetNull: apagar a empresa libera a placa para outro cliente.
+  empresa    Empresa? @relation(fields: [empresaId], references: [id], onDelete: SetNull)
+  criadoEm   DateTime @default(now())
 
   @@index([empresaId])
 }
