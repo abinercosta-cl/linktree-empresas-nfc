@@ -98,7 +98,7 @@ export default function QrCodeModal({ slug, nome }: { slug: string; nome: string
             {/* Fundo branco e módulos pretos em qualquer tema: é o que toda câmera lê bem. */}
             <div className="rounded-xl bg-white p-4">
               {url ? (
-                <QRCodeSVG value={`${url}?src=qr`} size={192} level="M" fgColor="#000000" bgColor="#ffffff" />
+                <QRCodeSVG value={`${url}?o=qr`} size={192} level="M" fgColor="#000000" bgColor="#ffffff" />
               ) : (
                 <div className="size-48" />
               )}

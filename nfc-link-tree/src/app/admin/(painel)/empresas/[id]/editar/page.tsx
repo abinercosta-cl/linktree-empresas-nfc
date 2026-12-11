@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import QRCode from "qrcode";
 import { prisma } from "@/lib/prisma";
 import { exigirAcessoEmpresa } from "@/lib/admin-sessao";
 import { TIPOS_REDE_SOCIAL } from "@/lib/validacao";
+import { getSiteUrl } from "@/lib/site-url";
 import AcaoForm from "@/app/admin/_componentes/AcaoForm";
 import CampoAvatar from "@/app/admin/_componentes/CampoAvatar";
 import CamposEmpresa from "@/app/admin/_componentes/CamposEmpresa";
@@ -64,6 +66,15 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
   });
   if (!empresa) notFound();
 
+  // QR para impressão, gerado aqui como data URL: sem rota nem componente client.
+  // ?o=qr marca a origem das visitas no TrackPageView.
+  const urlQr = `${getSiteUrl()}/${empresa.slug}?o=qr`;
+  const [qrPng, qrSvg] = await Promise.all([
+    QRCode.toDataURL(urlQr, { width: 1024, margin: 2 }),
+    QRCode.toString(urlQr, { type: "svg", margin: 2 }),
+  ]);
+  const qrSvgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}`;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -116,6 +127,26 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
       <section className={`${card} p-6 flex flex-col gap-4`}>
         <h2 className="text-lg font-semibold tracking-tight">Avatar</h2>
         <CampoAvatar empresaId={empresa.id} nome={empresa.nome} avatarAtual={empresa.avatarUrl} />
+      </section>
+
+      <section className={`${card} p-6 flex flex-col gap-4`}>
+        <h2 className="text-lg font-semibold tracking-tight">QR Code</h2>
+        <div className="flex flex-wrap items-center gap-5">
+          {/* eslint-disable-next-line @next/next/no-img-element -- data URL gerada no servidor */}
+          <img src={qrSvgUrl} alt={`QR Code de ${urlQr}`} className="size-40 rounded-xl bg-white" />
+          <div className="flex flex-col gap-3 min-w-0">
+            <p className={rotulo}>Aponta para</p>
+            <p className="text-sm font-mono text-slate-300 break-all">{urlQr}</p>
+            <div className="flex flex-wrap gap-2">
+              <a href={qrPng} download={`qr-${empresa.slug}.png`} className={botaoSecundario}>
+                Baixar PNG
+              </a>
+              <a href={qrSvgUrl} download={`qr-${empresa.slug}.svg`} className={botaoSecundario}>
+                Baixar SVG
+              </a>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Dados da empresa */}

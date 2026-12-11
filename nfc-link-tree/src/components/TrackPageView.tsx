@@ -17,7 +17,9 @@ export default function TrackPageView({ empresaId, origem }: TrackPageViewProps)
     let source = origem;
     if (!source && typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      source = params.get("src") || undefined;
+      // ?o=qr|nfc é o parâmetro atual; ?src= segue valendo para QRs e tags já gravados.
+      const o = params.get("o");
+      source = o === "qr" || o === "nfc" ? o : params.get("src") || undefined;
     }
 
     const payload = JSON.stringify({
