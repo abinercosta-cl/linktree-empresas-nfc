@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { exigirPapelAdmin } from "@/lib/admin-sessao";
-import { botaoPrimario, botaoSecundario, card, selo } from "@/app/admin/_componentes/estilos";
-
-const NOME_TIPO = { DEDICADO: "Dedicado", CORINGA: "Coringa" } as const;
+import { TIPOS_CODIGO } from "@/lib/codigos-fisicos";
+import SeloAtivo from "@/app/admin/_componentes/SeloAtivo";
+import { botaoPrimario, botaoSecundario, card } from "@/app/admin/_componentes/estilos";
 
 export default async function CodigosPage() {
   // Só ADMIN gerencia códigos físicos; CLIENTE recebe 404.
@@ -37,7 +37,7 @@ export default async function CodigosPage() {
               <div className="min-w-0">
                 <p className="font-mono font-semibold truncate">{c.codigo}</p>
                 <p className="text-sm text-slate-400 truncate">
-                  {NOME_TIPO[c.tipo]}
+                  {TIPOS_CODIGO[c.tipo].nome}
                   {c.apelido && ` · ${c.apelido}`}
                   {" · "}
                   {c.empresa ? (
@@ -51,11 +51,7 @@ export default async function CodigosPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                {c.ativo ? (
-                  <span className={`${selo} border-emerald-500/30 bg-emerald-500/10 text-emerald-300`}>Ativo</span>
-                ) : (
-                  <span className={`${selo} border-white/10 bg-white/[0.04] text-slate-400`}>Inativo</span>
-                )}
+                <SeloAtivo ativo={c.ativo} />
                 <Link href={`/admin/codigos/${c.id}/editar`} className={`${botaoSecundario} !py-1.5 text-xs`}>
                   Editar
                 </Link>

@@ -1,7 +1,15 @@
 import type { TipoCodigo } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { TIPOS_CODIGO } from "@/lib/codigos-fisicos";
 import { campo, rotulo } from "@/app/admin/_componentes/estilos";
 
-export type OpcaoEmpresa = { id: string; nome: string; slug: string; ativo: boolean };
+// Empresas do seletor "Empresa", nas telas de criar e editar código.
+export function listarOpcoesEmpresa() {
+  return prisma.empresa.findMany({
+    orderBy: { nome: "asc" },
+    select: { id: true, nome: true, slug: true, ativo: true },
+  });
+}
 
 // Campos comuns à criação e à edição de um código físico.
 export default function CamposCodigo({
@@ -10,7 +18,7 @@ export default function CamposCodigo({
   apelido,
   empresaId,
 }: {
-  empresas: OpcaoEmpresa[];
+  empresas: Awaited<ReturnType<typeof listarOpcoesEmpresa>>;
   tipo?: TipoCodigo;
   apelido?: string | null;
   empresaId?: string | null;
@@ -20,8 +28,11 @@ export default function CamposCodigo({
       <label className="flex flex-col gap-1">
         <span className={rotulo}>Tipo</span>
         <select name="tipo" defaultValue={tipo} className={campo}>
-          <option value="DEDICADO" className="bg-[#0C111D]">Dedicado (impresso para um cliente)</option>
-          <option value="CORINGA" className="bg-[#0C111D]">Coringa (avulso, vinculado na venda)</option>
+          {Object.entries(TIPOS_CODIGO).map(([valor, t]) => (
+            <option key={valor} value={valor} className="bg-[#0C111D]">
+              {t.nome} ({t.descricao})
+            </option>
+          ))}
         </select>
       </label>
       <label className="flex flex-col gap-1">

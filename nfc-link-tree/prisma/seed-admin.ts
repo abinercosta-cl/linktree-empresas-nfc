@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { validarEmail, validarSenha } from "../src/lib/validacao";
 
 // Garante o usuário ADMIN principal (equipe da Quantum) a partir do .env:
 //   SEED_ADMIN_EMAIL, SEED_ADMIN_SENHA e, opcional, SEED_ADMIN_NOME.
@@ -20,13 +21,17 @@ export function temAdminNoEnv(): boolean {
 }
 
 export async function seedAdmin(prisma: PrismaClient) {
-  const email = (process.env.SEED_ADMIN_EMAIL ?? "").trim().toLowerCase();
-  const senha = process.env.SEED_ADMIN_SENHA ?? "";
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  // Mesmas regras do painel (src/lib/validacao.ts), com a dica do .env no erro.
+  let email: string;
+  let senha: string;
+  try {
+    email = validarEmail(process.env.SEED_ADMIN_EMAIL ?? "");
+  } catch {
     throw new Error("Defina SEED_ADMIN_EMAIL no .env com um email válido.");
   }
-  if (senha.length < 8 || senha.length > 72) {
+  try {
+    senha = validarSenha(process.env.SEED_ADMIN_SENHA ?? "");
+  } catch {
     throw new Error("Defina SEED_ADMIN_SENHA no .env com 8 a 72 caracteres.");
   }
   const nome = (process.env.SEED_ADMIN_NOME ?? "").trim() || email.split("@")[0];

@@ -16,7 +16,8 @@ export const TIPOS_REDE_SOCIAL = [
 
 // Slugs que colidiriam com rotas do próprio app.
 const SLUGS_RESERVADOS = new Set(["admin", "api", "_next", "favicon.ico", "p", "r"]);
-const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Também é o formato dos códigos físicos (src/lib/codigos-fisicos.ts).
+export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COR_REGEX = /^#[0-9a-fA-F]{6}$/;
 
 export function texto(formData: FormData, campo: string): string {

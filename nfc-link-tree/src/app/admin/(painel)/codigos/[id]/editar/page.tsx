@@ -5,8 +5,10 @@ import { exigirPapelAdmin } from "@/lib/admin-sessao";
 import { getSiteUrl } from "@/lib/site-url";
 import AcaoForm from "@/app/admin/_componentes/AcaoForm";
 import BotaoCopiar from "@/app/admin/_componentes/BotaoCopiar";
-import CamposCodigo from "@/app/admin/_componentes/CamposCodigo";
-import { botaoPerigo, botaoPrimario, botaoSecundario, campo, card, rotulo, selo } from "@/app/admin/_componentes/estilos";
+import CamposCodigo, { listarOpcoesEmpresa } from "@/app/admin/_componentes/CamposCodigo";
+import SeloAtivo from "@/app/admin/_componentes/SeloAtivo";
+import { LINKS_CODIGO } from "@/lib/codigos-fisicos";
+import { botaoPerigo, botaoPrimario, botaoSecundario, campo, card, rotulo } from "@/app/admin/_componentes/estilos";
 import { alternarAtivoCodigo, atualizarCodigo, desvincularCodigo } from "@/app/admin/_acoes/codigos";
 
 export default async function EditarCodigoPage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,7 +18,7 @@ export default async function EditarCodigoPage({ params }: { params: Promise<{ i
 
   const [codigo, empresas] = await Promise.all([
     prisma.codigoFisico.findUnique({ where: { id }, include: { empresa: { select: { nome: true, ativo: true } } } }),
-    prisma.empresa.findMany({ orderBy: { nome: "asc" }, select: { id: true, nome: true, slug: true, ativo: true } }),
+    listarOpcoesEmpresa(),
   ]);
   if (!codigo) notFound();
 
@@ -38,11 +40,7 @@ export default async function EditarCodigoPage({ params }: { params: Promise<{ i
           <p className="text-sm text-slate-400">
             {codigo.empresa ? `Vinculado a ${codigo.empresa.nome}${codigo.empresa.ativo ? "" : " (empresa inativa)"}` : "Sem dono"}
             {" · "}
-            {codigo.ativo ? (
-              <span className={`${selo} border-emerald-500/30 bg-emerald-500/10 text-emerald-300`}>Ativo</span>
-            ) : (
-              <span className={`${selo} border-white/10 bg-white/[0.04] text-slate-400`}>Inativo</span>
-            )}
+            <SeloAtivo ativo={codigo.ativo} />
           </p>
         </div>
         <AcaoForm
@@ -89,7 +87,7 @@ export default async function EditarCodigoPage({ params }: { params: Promise<{ i
             placeholder="https://g.page/r/..."
             className={campo}
           />
-          <span className="text-xs text-slate-500">Aceita g.page, google.com, maps.app.goo.gl, goo.gl e search.google.com.</span>
+          <span className="text-xs text-slate-500">Aceita {LINKS_CODIGO.google.dominios.join(", ")}.</span>
         </label>
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Link do Instagram</span>

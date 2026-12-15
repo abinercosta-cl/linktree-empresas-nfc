@@ -2,16 +2,17 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { Prisma, TipoCodigo } from "@prisma/client";
+import { Prisma, type TipoCodigo } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { exigirPapelAdmin } from "@/lib/admin-sessao";
 import { ErroValidacao, executarAcao, texto, type EstadoAcao } from "@/lib/validacao";
 import {
   CODIGO_MAX,
-  DOMINIOS_GOOGLE,
-  DOMINIOS_INSTAGRAM,
+  LINKS_CODIGO,
+  TIPOS_CODIGO,
   codigoValido,
   urlPermitida,
+  type RegraLink,
 } from "@/lib/codigos-fisicos";
 
 // Códigos físicos são só para ADMIN. Cada ação checa o papel no servidor: um
@@ -29,8 +30,8 @@ function lerCodigo(formData: FormData): string {
 
 function lerTipo(formData: FormData): TipoCodigo {
   const tipo = texto(formData, "tipo");
-  if (tipo !== TipoCodigo.DEDICADO && tipo !== TipoCodigo.CORINGA) throw new ErroValidacao("Tipo inválido.");
-  return tipo;
+  if (!Object.hasOwn(TIPOS_CODIGO, tipo)) throw new ErroValidacao("Tipo inválido.");
+  return tipo as TipoCodigo;
 }
 
 function lerApelido(formData: FormData): string | null {
@@ -48,7 +49,7 @@ async function lerEmpresaId(formData: FormData): Promise<string | null> {
   return empresaId;
 }
 
-function lerLink(formData: FormData, campo: string, nome: string, dominios: readonly string[]): string | null {
+function lerLink(formData: FormData, { campo, nome, dominios }: RegraLink): string | null {
   const url = texto(formData, campo);
   if (!url) return null;
   if (url.length > 2000) throw new ErroValidacao(`${nome} pode ter no máximo 2000 caracteres.`);
@@ -99,8 +100,8 @@ export async function atualizarCodigo(_: EstadoAcao, formData: FormData): Promis
       tipo: lerTipo(formData),
       apelido: lerApelido(formData),
       empresaId: await lerEmpresaId(formData),
-      linkGoogleAvaliacao: lerLink(formData, "linkGoogleAvaliacao", "Link de avaliação no Google", DOMINIOS_GOOGLE),
-      linkInstagram: lerLink(formData, "linkInstagram", "Link do Instagram", DOMINIOS_INSTAGRAM),
+      linkGoogleAvaliacao: lerLink(formData, LINKS_CODIGO.google),
+      linkInstagram: lerLink(formData, LINKS_CODIGO.instagram),
     };
     const atualizado = await prisma.codigoFisico.updateMany({ where: { id }, data });
     if (atualizado.count === 0) throw new ErroValidacao("Código não encontrado.");

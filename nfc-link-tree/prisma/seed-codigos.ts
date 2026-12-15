@@ -1,8 +1,8 @@
 import { PrismaClient, TipoCodigo } from "@prisma/client";
 
 // Códigos físicos já impressos ou a imprimir, todos sem empresa: o vínculo é
-// feito pelo painel em /admin/codigos. Upsert com update vazio: rodar de novo
-// não duplica nem desfaz o que foi editado no painel.
+// feito pelo painel em /admin/codigos. skipDuplicates: rodar de novo não
+// duplica nem desfaz o que foi editado no painel.
 // A Auto Car Tapeçaria fica de fora de propósito: o código "auto-car" dela é
 // cadastrado pelo painel, já vinculado.
 const CODIGOS: { codigo: string; tipo: TipoCodigo; apelido: string }[] = [
@@ -16,9 +16,7 @@ const CODIGOS: { codigo: string; tipo: TipoCodigo; apelido: string }[] = [
 ];
 
 export async function seedCodigos(prisma: PrismaClient) {
-  for (const c of CODIGOS) {
-    await prisma.codigoFisico.upsert({ where: { codigo: c.codigo }, update: {}, create: c });
-  }
+  await prisma.codigoFisico.createMany({ data: CODIGOS, skipDuplicates: true });
   console.log(`Códigos físicos garantidos: ${CODIGOS.map((c) => c.codigo).join(", ")}`);
 }
 

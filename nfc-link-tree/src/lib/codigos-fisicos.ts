@@ -1,22 +1,42 @@
+import type { TipoCodigo } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { criarPaleta } from "@/lib/paleta";
+import { SLUG_REGEX } from "@/lib/validacao";
 
 // Códigos físicos das plaquinhas de mesa. A plaquinha leva só /r/<codigo>
 // (tag NFC), /r/<codigo>/google e /r/<codigo>/instagram (QRs); o destino é lido
 // do banco a cada acesso, então trocar no painel muda a plaquinha sem reimprimir.
 
-// Mesmo formato do slug de empresa: kebab-case minúsculo (ex: coringa-01).
-export const CODIGO_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Mesmo formato do slug de empresa (kebab-case, ex: coringa-01), sem a lista de
+// slugs reservados: o código vive sob /r/ e não colide com rotas do app.
 export const CODIGO_MAX = 60;
 
 export function codigoValido(codigo: string): boolean {
-  return codigo.length >= 2 && codigo.length <= CODIGO_MAX && CODIGO_REGEX.test(codigo);
+  return codigo.length >= 2 && codigo.length <= CODIGO_MAX && SLUG_REGEX.test(codigo);
 }
 
-// Domínios aceitos em cada link. Vale o domínio exato ou um subdomínio dele
-// (www.google.com passa; google.com.evil.io e evilgoogle.com não).
-export const DOMINIOS_GOOGLE = ["g.page", "google.com", "maps.app.goo.gl", "goo.gl", "search.google.com"] as const;
-export const DOMINIOS_INSTAGRAM = ["instagram.com"] as const;
+export const TIPOS_CODIGO: Record<TipoCodigo, { nome: string; descricao: string }> = {
+  DEDICADO: { nome: "Dedicado", descricao: "impresso para um cliente" },
+  CORINGA: { nome: "Coringa", descricao: "avulso, vinculado na venda" },
+};
+
+// Os dois links de cada código: campo no banco e domínios aceitos. Vale o
+// domínio exato ou um subdomínio dele (www.google.com passa; google.com.evil.io
+// e evilgoogle.com não). Usado pelas rotas /r e pela validação do painel.
+export const LINKS_CODIGO = {
+  google: {
+    campo: "linkGoogleAvaliacao",
+    nome: "Link de avaliação no Google",
+    dominios: ["g.page", "google.com", "maps.app.goo.gl", "goo.gl", "search.google.com"],
+  },
+  instagram: {
+    campo: "linkInstagram",
+    nome: "Link do Instagram",
+    dominios: ["instagram.com"],
+  },
+} as const;
+
+export type RegraLink = (typeof LINKS_CODIGO)[keyof typeof LINKS_CODIGO];
 
 // Evita open redirect: os links vão para o celular de quem escaneia a plaquinha.
 // Checado ao salvar no painel E de novo ao redirecionar.
@@ -33,15 +53,11 @@ export function urlPermitida(url: string | null | undefined, dominios: readonly 
   return dominios.some((d) => host === d || host.endsWith(`.${d}`));
 }
 
-export type CodigoAtivo = {
-  slugEmpresa: string;
-  linkGoogleAvaliacao: string | null;
-  linkInstagram: string | null;
-};
+type CodigoAtivo = { slugEmpresa: string; linkGoogleAvaliacao: string | null; linkInstagram: string | null };
 
 // null quando o código não existe, está inativo, não tem empresa ou a empresa
 // está inativa: todos esses casos caem na mesma tela de "não configurado".
-export async function buscarCodigoAtivo(codigoBruto: string): Promise<CodigoAtivo | null> {
+async function buscarCodigoAtivo(codigoBruto: string): Promise<CodigoAtivo | null> {
   const codigo = codigoBruto.toLowerCase();
   if (!codigoValido(codigo)) return null;
 
@@ -68,18 +84,12 @@ const SEM_CACHE = {
   "X-Robots-Tag": "noindex",
 };
 
-// 307 (temporário) de propósito: um 301/308 ficaria gravado no navegador de
-// quem escaneou e ignoraria as trocas de destino feitas no painel.
-export function redirecionar(url: string | URL): Response {
-  return new Response(null, { status: 307, headers: { ...SEM_CACHE, Location: url.toString() } });
-}
-
 const paleta = criarPaleta();
 
 // Route Handler não renderiza componente React; esta é a versão em HTML puro
-// da TelaSistema. Texto fixo, sem dados do banco nem detalhes técnicos.
-export function respostaNaoConfigurado(): Response {
-  const html = `<!DOCTYPE html>
+// da TelaSistema. Texto fixo, sem dados do banco nem detalhes técnicos, então é
+// montado uma vez só.
+const HTML_NAO_CONFIGURADO = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -106,24 +116,50 @@ export function respostaNaoConfigurado(): Response {
 <footer>NFC Link Tree · Quantum</footer>
 </body>
 </html>`;
-  return new Response(html, {
+
+// 307 (temporário) de propósito: um 301/308 ficaria gravado no navegador de
+// quem escaneou e ignoraria as trocas de destino feitas no painel.
+function redirecionar(url: string): Response {
+  return new Response(null, { status: 307, headers: { ...SEM_CACHE, Location: url } });
+}
+
+function respostaNaoConfigurado(): Response {
+  return new Response(HTML_NAO_CONFIGURADO, {
     status: 404,
     headers: { ...SEM_CACHE, "Content-Type": "text/html; charset=utf-8" },
   });
 }
 
-// Base dos três Route Handlers: busca o código, escolhe o destino e cai no
-// fallback em qualquer falha, inclusive erro de banco (logado só no servidor).
-export async function responderCodigo(
-  codigo: string,
-  destino: (c: CodigoAtivo) => string | null,
-): Promise<Response> {
-  try {
-    const ativo = await buscarCodigoAtivo(codigo);
-    const url = ativo && destino(ativo);
-    return url ? redirecionar(url) : respostaNaoConfigurado();
-  } catch (error) {
-    console.error("Erro ao resolver código físico", error);
-    return respostaNaoConfigurado();
-  }
+type ContextoRota = { params: Promise<{ codigo: string }> };
+
+// Base das rotas /r: busca o código, escolhe o destino e cai no fallback em
+// qualquer falha, inclusive erro de banco (logado só no servidor).
+function rotaCodigo(destino: (c: CodigoAtivo, request: Request) => string | null) {
+  return async function GET(request: Request, { params }: ContextoRota): Promise<Response> {
+    try {
+      const ativo = await buscarCodigoAtivo((await params).codigo);
+      const url = ativo && destino(ativo, request);
+      return url ? redirecionar(url) : respostaNaoConfigurado();
+    } catch (error) {
+      console.error("Erro ao resolver código físico", error);
+      return respostaNaoConfigurado();
+    }
+  };
 }
+
+// Tag NFC: página da empresa vinculada. ?o=nfc marca a origem da visita nas
+// métricas (lido pelo TrackPageView).
+export const rotaEmpresa = () =>
+  rotaCodigo((c, request) => {
+    const url = new URL(`/${c.slugEmpresa}`, request.url);
+    url.searchParams.set("o", "nfc");
+    return url.toString();
+  });
+
+// QRs do Google e do Instagram. O link é revalidado aqui, além do painel, para
+// que um valor fora dos domínios permitidos nunca vire redirecionamento.
+export const rotaLink = (regra: RegraLink) =>
+  rotaCodigo((c) => {
+    const url = c[regra.campo];
+    return urlPermitida(url, regra.dominios) ? url : null;
+  });
