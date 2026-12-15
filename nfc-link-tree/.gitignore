@@ -43,3 +43,9 @@ next-env.d.ts
 
 # relatórios locais
 RELATORIO*.md
+
+# artes das placas dos clientes ficam só local; generica.pdf fica de exemplo
+/design/*
+!/design/placas/
+/design/placas/*
+!/design/placas/generica.pdf
