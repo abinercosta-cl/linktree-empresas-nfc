@@ -1,4 +1,6 @@
 import { PrismaClient } from "@prisma/client";
+import { seedCodigos } from "./seed-codigos";
+import { seedAdmin, temAdminNoEnv } from "./seed-admin";
 
 const prisma = new PrismaClient();
 
@@ -71,6 +73,13 @@ async function main() {
       },
     },
   });
+
+  // 3. Códigos físicos das plaquinhas, todos sem empresa
+  await seedCodigos(prisma);
+
+  // 4. Usuário ADMIN principal, se SEED_ADMIN_EMAIL e SEED_ADMIN_SENHA estiverem no .env
+  if (temAdminNoEnv()) await seedAdmin(prisma);
+  else console.log("SEED_ADMIN_EMAIL/SEED_ADMIN_SENHA ausentes: administrador não criado.");
 
   console.log("Seed finalizado com sucesso!");
 }
