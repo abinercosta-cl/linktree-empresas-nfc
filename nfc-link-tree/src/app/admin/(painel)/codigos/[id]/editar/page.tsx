@@ -80,7 +80,10 @@ export default async function EditarCodigoPage({ params }: { params: Promise<{ i
         <CamposCodigo empresas={empresas} tipo={codigo.tipo} apelido={codigo.apelido} empresaId={codigo.empresaId} />
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Link de avaliação no Google</span>
+          {/* key: remonta quando o valor salvo muda fora deste formulário (ex: Desvincular),
+              senão um campo já editado manteria o link antigo e o próximo Salvar o regravaria. */}
           <input
+            key={codigo.linkGoogleAvaliacao ?? ""}
             name="linkGoogleAvaliacao"
             type="url"
             defaultValue={codigo.linkGoogleAvaliacao ?? ""}
@@ -92,6 +95,7 @@ export default async function EditarCodigoPage({ params }: { params: Promise<{ i
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Link do Instagram</span>
           <input
+            key={codigo.linkInstagram ?? ""}
             name="linkInstagram"
             type="url"
             defaultValue={codigo.linkInstagram ?? ""}

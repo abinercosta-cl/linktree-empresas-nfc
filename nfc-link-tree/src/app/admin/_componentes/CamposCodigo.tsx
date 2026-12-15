@@ -41,7 +41,9 @@ export default function CamposCodigo({
       </label>
       <label className="flex flex-col gap-1">
         <span className={rotulo}>Empresa (opcional)</span>
-        <select name="empresaId" defaultValue={empresaId ?? ""} className={campo}>
+        {/* key: o <select> não segue mudanças de defaultValue; sem remontar, depois
+            de "Desvincular" ele mostraria a empresa antiga e o próximo Salvar a revincularia. */}
+        <select key={empresaId ?? ""} name="empresaId" defaultValue={empresaId ?? ""} className={campo}>
           <option value="" className="bg-[#0C111D]">Sem dono</option>
           {empresas.map((e) => (
             <option key={e.id} value={e.id} className="bg-[#0C111D]">

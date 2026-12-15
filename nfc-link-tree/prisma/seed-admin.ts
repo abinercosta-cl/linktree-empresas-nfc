@@ -34,6 +34,11 @@ export async function seedAdmin(prisma: PrismaClient) {
   } catch {
     throw new Error("Defina SEED_ADMIN_SENHA no .env com 8 a 72 caracteres.");
   }
+  // Os valores de exemplo do .env.example são públicos: um .env copiado sem
+  // editar criaria um ADMIN com credenciais conhecidas.
+  if (email === "voce@exemplo.com" || senha === "troque-por-uma-senha-forte") {
+    throw new Error("SEED_ADMIN_EMAIL/SEED_ADMIN_SENHA ainda têm os valores de exemplo do .env.example; troque-os.");
+  }
   const nome = (process.env.SEED_ADMIN_NOME ?? "").trim() || email.split("@")[0];
 
   const existente = await prisma.administrador.findUnique({ where: { email }, select: { role: true } });
