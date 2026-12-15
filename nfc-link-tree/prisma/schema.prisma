@@ -22,7 +22,7 @@ model Empresa {
   redesSociais    RedeSocial[]
   eventos         Evento[]
   administradores Administrador[]
-  placas          Placa[]
+  codigosFisicos  CodigoFisico[]
 }
 
 model Link {
@@ -79,17 +79,27 @@ model Administrador {
   @@index([empresaId])
 }
 
-// QR de placa física impressa sem dono: aponta para /p/<codigo>, e o ADMIN
-// vincula a empresa e o destino depois da venda. Uma linha por QR.
-model Placa {
-  id         String   @id @default(cuid())
-  codigo     String   @unique // 6 caracteres, alfabeto sem 0/O/1/I
-  rotulo     String // "Google", "Instagram"...
-  destinoUrl String?
-  empresaId  String?
-  // SetNull: apagar a empresa libera a placa para outro cliente.
-  empresa    Empresa? @relation(fields: [empresaId], references: [id], onDelete: SetNull)
-  criadoEm   DateTime @default(now())
+// Código impresso nas plaquinhas de mesa (QR do Google, QR do Instagram e tag
+// NFC). A plaquinha leva só /r/<codigo>; empresa e links ficam aqui e são
+// trocados pelo painel sem reimprimir.
+// DEDICADO: impresso para um cliente. CORINGA: avulso, vinculado na venda.
+enum TipoCodigo {
+  DEDICADO
+  CORINGA
+}
+
+model CodigoFisico {
+  id                  String     @id @default(cuid())
+  codigo              String     @unique // kebab-case, usado na URL /r/<codigo>
+  tipo                TipoCodigo @default(DEDICADO)
+  apelido             String?
+  empresaId           String?
+  // SetNull: apagar a empresa libera o código para outro cliente.
+  empresa             Empresa?   @relation(fields: [empresaId], references: [id], onDelete: SetNull)
+  linkGoogleAvaliacao String?
+  linkInstagram       String?
+  ativo               Boolean    @default(true)
+  criadoEm            DateTime   @default(now())
 
   @@index([empresaId])
 }

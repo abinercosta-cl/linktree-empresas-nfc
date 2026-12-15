@@ -15,7 +15,7 @@ export const TIPOS_REDE_SOCIAL = [
 ] as const;
 
 // Slugs que colidiriam com rotas do próprio app.
-const SLUGS_RESERVADOS = new Set(["admin", "api", "_next", "favicon.ico", "p"]);
+const SLUGS_RESERVADOS = new Set(["admin", "api", "_next", "favicon.ico", "p", "r"]);
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COR_REGEX = /^#[0-9a-fA-F]{6}$/;
 

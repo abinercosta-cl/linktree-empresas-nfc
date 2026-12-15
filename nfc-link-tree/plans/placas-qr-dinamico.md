@@ -1,3 +1,5 @@
+> **Substituído (2026-12-14):** o model `Placa`, a rota `/p/[codigo]` e `/admin/placas` foram removidos em favor do `CodigoFisico` (`/r/[codigo]`, `/r/[codigo]/google`, `/r/[codigo]/instagram` e `/admin/codigos`). Este plano fica só como histórico; a Fase 4 (gerar-placas.ts) foi cancelada.
+
 # Plano: placas físicas com QR dinâmico
 
 > **Andamento (2026-12-11):**
