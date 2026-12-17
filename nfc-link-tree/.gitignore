@@ -49,3 +49,6 @@ RELATORIO*.md
 !/design/placas/
 /design/placas/*
 !/design/placas/generica.pdf
+
+# QRs e CSV gerados por scripts/gerar-qrcodes.ts
+/saida-qrcodes/
