@@ -13,7 +13,7 @@ import Folha from "./Folha";
 // Só esconde atalhos: a proteção real de cada área está no servidor.
 
 const item =
-  "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer";
+  "flex h-(--altura-nav) flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer";
 const itemFolha =
   "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-slate-100 transition-colors hover:bg-white/[0.06] cursor-pointer";
 

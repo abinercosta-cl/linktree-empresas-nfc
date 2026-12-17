@@ -1,5 +1,6 @@
 // Validações compartilhadas pelas Server Actions do painel administrativo.
 import { unstable_rethrow } from "next/navigation";
+import { checarLink, slugReservado, slugValido, type RegraLink } from "@/lib/codigo-formato";
 
 export type EstadoAcao = { erro?: string; ok?: boolean; versao?: number };
 
@@ -14,10 +15,6 @@ export const TIPOS_REDE_SOCIAL = [
   "google",
 ] as const;
 
-// Slugs que colidiriam com rotas do próprio app.
-const SLUGS_RESERVADOS = new Set(["admin", "api", "_next", "favicon.ico", "p", "r"]);
-// Também é o formato dos códigos físicos (src/lib/codigos-fisicos.ts).
-export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COR_REGEX = /^#[0-9a-fA-F]{6}$/;
 
 export function texto(formData: FormData, campo: string): string {
@@ -32,13 +29,22 @@ export function obrigatorio(valor: string, nomeCampo: string, max = 200): string
 }
 
 export function validarSlug(slug: string): string {
-  if (!SLUG_REGEX.test(slug) || slug.length < 2 || slug.length > 60) {
+  // Formato e lista de reservados em codigo-formato.ts, os mesmos do navegador.
+  if (slugReservado(slug)) throw new ErroValidacao(`O slug "${slug}" é reservado.`);
+  if (!slugValido(slug)) {
     throw new ErroValidacao(
       "Slug inválido: use de 2 a 60 caracteres em kebab-case (letras minúsculas, números e hífens, ex: minha-empresa)."
     );
   }
-  if (SLUGS_RESERVADOS.has(slug)) throw new ErroValidacao(`O slug "${slug}" é reservado.`);
   return slug;
+}
+
+// Link de código físico (Google/Instagram): completa, valida e lança a mensagem
+// pronta para o formulário. Vazio vira null.
+export function exigirLink(valor: string, regra: RegraLink): string | null {
+  const resultado = checarLink(valor, regra);
+  if (!resultado.ok) throw new ErroValidacao(resultado.erro);
+  return resultado.url;
 }
 
 export function validarCor(cor: string, nomeCampo: string): string {

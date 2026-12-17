@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import type { TipoCodigo } from "@prisma/client";
 import CampoBusca, { combinaBusca } from "./CampoBusca";
+import Alternancia from "./Alternancia";
 import SeloAtivo from "./SeloAtivo";
-import { botaoSecundario, card, selo } from "./estilos";
+import SeloTipo from "./SeloTipo";
+import { botaoSecundario, card } from "./estilos";
 
 export type ItemCodigo = {
   id: string;
@@ -19,7 +21,7 @@ export type ItemCodigo = {
 
 type Filtro = "todos" | "coringasLivres";
 
-const FILTROS: { valor: Filtro; nome: string }[] = [
+const FILTROS: readonly { valor: Filtro; nome: string }[] = [
   { valor: "todos", nome: "Todos" },
   { valor: "coringasLivres", nome: "Coringas livres" },
 ];
@@ -41,21 +43,7 @@ export default function ListaCodigos({ codigos }: { codigos: ItemCodigo[] }) {
       <CampoBusca valor={busca} aoMudar={setBusca} rotulo="Buscar código, apelido ou empresa" />
 
       <div className="flex items-center justify-between gap-3">
-        <div role="group" aria-label="Filtrar códigos" className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-1">
-          {FILTROS.map((f) => (
-            <button
-              key={f.valor}
-              type="button"
-              aria-pressed={filtro === f.valor}
-              onClick={() => setFiltro(f.valor)}
-              className={`min-h-11 md:min-h-9 rounded-lg px-3 text-sm transition-colors cursor-pointer ${
-                filtro === f.valor ? "bg-white/[0.08] text-white" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              {f.nome}
-            </button>
-          ))}
-        </div>
+        <Alternancia opcoes={FILTROS} valor={filtro} aoMudar={setFiltro} rotulo="Filtrar códigos" />
         <span className="text-xs font-mono tabular-nums text-slate-500">
           {visiveis.length} de {codigos.length}
         </span>
@@ -72,15 +60,7 @@ export default function ListaCodigos({ codigos }: { codigos: ItemCodigo[] }) {
               <div className="min-w-0 flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <p className="font-mono font-semibold truncate">{c.codigo}</p>
-                  <span
-                    className={`${selo} ${
-                      c.tipo === "CORINGA"
-                        ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                        : "border-white/10 bg-white/[0.04] text-slate-300"
-                    }`}
-                  >
-                    {c.tipoNome}
-                  </span>
+                  <SeloTipo tipo={c.tipo} nome={c.tipoNome} />
                   <SeloAtivo ativo={c.ativo} />
                 </div>
                 <p className="text-sm text-slate-400 truncate">

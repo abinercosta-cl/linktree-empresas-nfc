@@ -1,13 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { Prisma } from "@prisma/client";
 import { put } from "@vercel/blob";
 import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import { exigirAcessoEmpresa, exigirAdmin, exigirPapelAdmin } from "@/lib/admin-sessao";
 import { apagarAvatarAntigo, ehUrlDoBlob } from "@/lib/avatar-blob";
 import { invalidarCacheEmpresa } from "@/lib/cache-empresa";
+import { garantirSlugLivre, tratarSlugDuplicado } from "@/lib/empresa-slug";
 import {
   ErroValidacao,
   TIPOS_REDE_SOCIAL,
@@ -47,21 +47,6 @@ function lerDadosEmpresa(formData: FormData) {
 
 function lerSlug(formData: FormData): string {
   return validarSlug(texto(formData, "slug").toLowerCase());
-}
-
-async function garantirSlugLivre(slug: string, ignorarId?: string) {
-  const existente = await prisma.empresa.findUnique({ where: { slug }, select: { id: true } });
-  if (existente && existente.id !== ignorarId) {
-    throw new ErroValidacao(`O slug "${slug}" já está em uso por outra empresa.`);
-  }
-}
-
-function tratarSlugDuplicado(error: unknown): never {
-  // Corrida entre a checagem e a gravação: a constraint unique do banco decide.
-  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-    throw new ErroValidacao("Esse slug já está em uso por outra empresa.");
-  }
-  throw error;
 }
 
 async function slugDaEmpresa(empresaId: string): Promise<string> {

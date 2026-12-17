@@ -5,15 +5,9 @@ import { revalidatePath } from "next/cache";
 import { Prisma, type TipoCodigo } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { exigirPapelAdmin } from "@/lib/admin-sessao";
-import { ErroValidacao, executarAcao, texto, type EstadoAcao } from "@/lib/validacao";
-import {
-  CODIGO_MAX,
-  LINKS_CODIGO,
-  TIPOS_CODIGO,
-  codigoValido,
-  urlPermitida,
-  type RegraLink,
-} from "@/lib/codigos-fisicos";
+import { ErroValidacao, executarAcao, exigirLink, texto, type EstadoAcao } from "@/lib/validacao";
+import { TIPOS_CODIGO } from "@/lib/codigos-fisicos";
+import { CODIGO_MAX, LINKS_CODIGO, codigoValido } from "@/lib/codigo-formato";
 
 // Códigos físicos são só para ADMIN. Cada ação checa o papel no servidor: um
 // CLIENTE que chame a ação direto (sem a tela) recebe 404.
@@ -47,16 +41,6 @@ async function lerEmpresaId(formData: FormData): Promise<string | null> {
     if (!empresa) throw new ErroValidacao("Empresa não encontrada.");
   }
   return empresaId;
-}
-
-function lerLink(formData: FormData, { campo, nome, dominios }: RegraLink): string | null {
-  const url = texto(formData, campo);
-  if (!url) return null;
-  if (url.length > 2000) throw new ErroValidacao(`${nome} pode ter no máximo 2000 caracteres.`);
-  if (!urlPermitida(url, dominios)) {
-    throw new ErroValidacao(`${nome} deve começar com https:// e ser de ${dominios.join(", ")}.`);
-  }
-  return url;
 }
 
 function tratarCodigoDuplicado(error: unknown): never {
@@ -100,8 +84,8 @@ export async function atualizarCodigo(_: EstadoAcao, formData: FormData): Promis
       tipo: lerTipo(formData),
       apelido: lerApelido(formData),
       empresaId: await lerEmpresaId(formData),
-      linkGoogleAvaliacao: lerLink(formData, LINKS_CODIGO.google),
-      linkInstagram: lerLink(formData, LINKS_CODIGO.instagram),
+      linkGoogleAvaliacao: exigirLink(texto(formData, LINKS_CODIGO.google.campo), LINKS_CODIGO.google),
+      linkInstagram: exigirLink(texto(formData, LINKS_CODIGO.instagram.campo), LINKS_CODIGO.instagram),
     };
     const atualizado = await prisma.codigoFisico.updateMany({ where: { id }, data });
     if (atualizado.count === 0) throw new ErroValidacao("Código não encontrado.");

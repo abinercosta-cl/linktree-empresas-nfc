@@ -22,7 +22,16 @@ const LOGIN_JANELA_MS = 15 * 60 * 1000;
 export const { handlers, auth, signIn, signOut } = NextAuth({
   // Necessário fora da Vercel (ex: Render), onde o app roda atrás de um proxy.
   trustHost: true,
-  session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
+  // 30 dias sem uso até pedir login de novo: o painel é usado no celular, na
+  // hora da venda. Com sessão JWT, o Auth.js reassina o cookie (e renova os 30
+  // dias) a cada leitura da sessão, o que acontece em todo acesso a /admin pelo
+  // proxy.ts; o updateAge só limita gravações de sessões em banco e aqui fica
+  // como documentação. O papel e a existência do administrador continuam vindo
+  // do banco a cada requisição (lib/admin-sessao.ts), então remover alguém tira
+  // o acesso na hora, mesmo com o cookie ainda válido.
+  // Cookie: httpOnly e sameSite=lax sempre, e secure (prefixo __Secure-) em
+  // HTTPS, que são os padrões do Auth.js; não há override em `cookies`.
+  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60, updateAge: 24 * 60 * 60 },
   pages: { signIn: "/admin/login" },
   providers: [
     Credentials({
@@ -35,6 +44,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const senha = String(credentials?.senha ?? "");
         if (!email || !senha) return null;
 
+        // TODO: o contador fica na memória do processo (lib/rate-limit.ts). Na
+        // Vercel cada instância serverless tem a sua memória e ela some quando a
+        // instância é reciclada, então o limite real pode ser várias vezes
+        // LOGIN_LIMITE. Para valer de verdade, mover para um armazenamento
+        // compartilhado (ex: Upstash Redis ou uma tabela no Postgres).
         // Bloqueia o par IP + email após LOGIN_LIMITE tentativas na janela (força
         // bruta). Só pelo email, qualquer pessoa trancaria o administrador do lado
         // de fora errando a senha dele. A tentativa conta antes do bcrypt: se

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { getSiteUrl } from '@/lib/site-url';
+import { COR_TEMA } from '@/lib/tema';
 import './globals.css';
 
 const geistSans = Geist({
@@ -26,7 +27,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#07090E',
+  themeColor: COR_TEMA,
 };
 
 export default function RootLayout({

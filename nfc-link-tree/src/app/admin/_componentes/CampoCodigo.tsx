@@ -1,19 +1,10 @@
 "use client";
 
+import { normalizarCodigo } from "@/lib/codigo-formato";
 import { campo } from "./estilos";
 
-// Leva o texto para o formato do código enquanto se digita: minúsculas, sem
-// acento, espaço vira hífen e o resto fora de a-z, 0-9 e hífen some. O servidor
-// valida de novo (lerCodigo); isto só evita o teclado do celular atrapalhar.
-function normalizarCodigo(valor: string): string {
-  return valor
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[\s_]+/g, "-")
-    .replace(/[^a-z0-9-]/g, "");
-}
-
+// Normaliza enquanto se digita (minúsculas, sem acento, espaço vira hífen); o
+// servidor valida de novo (lerCodigo). Só evita o teclado do celular atrapalhar.
 export default function CampoCodigo({ maxLength, pattern }: { maxLength: number; pattern: string }) {
   return (
     <input

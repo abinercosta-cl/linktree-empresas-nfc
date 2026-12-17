@@ -15,7 +15,7 @@ export default async function LoginPage({
   const { callbackUrl } = await searchParams;
 
   return (
-    <main className="relative min-h-[100dvh] w-full flex items-center justify-center px-4 py-12 bg-[#07090E] text-white overflow-x-hidden">
+    <main className="relative min-h-[100dvh] w-full flex items-center justify-center px-4 py-12 pt-[calc(3rem+env(safe-area-inset-top))] bg-[#07090E] text-white overflow-x-hidden">
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute -top-[200px] left-1/2 -translate-x-1/2 w-[560px] h-[560px] rounded-full bg-sky-500/20 blur-[150px]" />
         <div className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] opacity-70" />
@@ -38,11 +38,34 @@ export default async function LoginPage({
             <input type="hidden" name="callbackUrl" value={typeof callbackUrl === "string" ? callbackUrl : ""} />
             <label className="flex flex-col gap-1.5">
               <span className={rotulo}>Email</span>
-              <input name="email" type="email" required autoComplete="username" className={campo} />
+              {/* autoComplete username + current-password: é o par que os gerenciadores
+                  de senha do iPhone e do Android reconhecem para preencher e salvar. */}
+              <input
+                name="email"
+                type="email"
+                required
+                autoComplete="username"
+                inputMode="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
+                className={campo}
+              />
             </label>
             <label className="flex flex-col gap-1.5">
               <span className={rotulo}>Senha</span>
-              <input name="senha" type="password" required autoComplete="current-password" className={campo} />
+              <input
+                name="senha"
+                type="password"
+                required
+                autoComplete="current-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="go"
+                className={campo}
+              />
             </label>
             <button type="submit" className={`${botaoPrimario} w-full mt-1`}>
               Entrar

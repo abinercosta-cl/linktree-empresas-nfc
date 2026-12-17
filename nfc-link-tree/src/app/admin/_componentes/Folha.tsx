@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { botaoPerigo, botaoPrimario, botaoSecundario } from "./estilos";
 
 type Props = {
   aberta: boolean;
@@ -52,5 +53,30 @@ export default function Folha({ aberta, aoFechar, titulo, descricao, children }:
         {children}
       </div>
     </dialog>
+  );
+}
+
+// Fileira Cancelar/Confirmar de uma confirmação: no celular o botão de confirmar
+// fica em cima, perto do polegar; no desktop, à direita.
+export function BotoesConfirmar({
+  rotulo,
+  perigo = false,
+  aoCancelar,
+  aoConfirmar,
+}: {
+  rotulo: string;
+  perigo?: boolean;
+  aoCancelar: () => void;
+  aoConfirmar: () => void;
+}) {
+  return (
+    <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
+      <button type="button" onClick={aoCancelar} className={botaoSecundario}>
+        Cancelar
+      </button>
+      <button type="button" onClick={aoConfirmar} className={perigo ? botaoPerigo : botaoPrimario}>
+        {rotulo}
+      </button>
+    </div>
   );
 }

@@ -14,7 +14,7 @@ import path from "node:path";
 import jsQR from "jsqr";
 import QRCode from "qrcode";
 import sharp from "sharp";
-import { LINKS_CODIGO } from "@/lib/codigos-fisicos";
+import { LINKS_CODIGO } from "@/lib/codigo-formato";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/site-url";
 

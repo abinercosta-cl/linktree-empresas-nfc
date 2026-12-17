@@ -51,6 +51,17 @@ npx tsx prisma/criar-admin.ts email@cliente.com senha123 "Nome" --cliente auto-c
 
 Pelo painel, o papel e a empresa são escolhidos em "Novo administrador".
 
+### Tela Vender (celular)
+
+Em `/admin/vender` (só `ADMIN`) você configura uma plaquinha no balcão: escolhe o código (digitando, pela câmera ou lendo a tag NFC), a empresa, os links do Google e do Instagram, ativa tudo de uma vez e grava a tag. Gravar e ler tag pelo navegador só funciona no **Chrome do Android** (Web NFC). No iPhone, a tela mostra o link para gravar pelo app NFC Tools.
+
+Câmera e NFC só funcionam em **HTTPS**, então `http://<ip-do-computador>:3000` no celular não basta. Dois jeitos de testar:
+
+1. **Deploy de preview na Vercel (mais simples).** Todo push em outra branch gera uma URL `https://...vercel.app`. Abra essa URL no celular.
+2. **Dev na mesma rede Wi-Fi.** Rode `npx next dev --experimental-https --hostname <ip-do-computador>` e abra `https://<ip-do-computador>:3000/admin` no celular. O certificado é autoassinado, então o celular mostra um aviso. No Android, toque em "Avançado" e depois em "Continuar". No iPhone, toque em "Mostrar detalhes" e depois em "visitar este site". Se a câmera ou o NFC não liberarem com o aviso, use o preview da Vercel.
+
+O painel também pode virar um atalho na tela inicial. No Chrome do Android, use "Adicionar à tela inicial". No Safari do iPhone, use "Compartilhar" e depois "Adicionar à Tela de Início". O manifest fica em `/admin.webmanifest` e só é ligado pelas páginas do painel.
+
 ## Variáveis de ambiente
 
 Todas estão em `.env.example`.

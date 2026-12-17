@@ -13,7 +13,9 @@ export default auth((req) => {
 
   if (!req.auth?.user?.id) {
     const url = new URL("/admin/login", req.nextUrl.origin);
-    url.searchParams.set("callbackUrl", pathname);
+    // Caminho + query, para voltar exatamente à página pedida depois do login.
+    // O destino é validado de novo em destinoSeguro() (_acoes/sessao.ts).
+    url.searchParams.set("callbackUrl", pathname + req.nextUrl.search);
     return NextResponse.redirect(url);
   }
 });

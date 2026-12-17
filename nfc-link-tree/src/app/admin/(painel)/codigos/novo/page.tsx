@@ -5,8 +5,7 @@ import CamposCodigo, { listarOpcoesEmpresa } from "@/app/admin/_componentes/Camp
 import CampoCodigo from "@/app/admin/_componentes/CampoCodigo";
 import { alvoToque, botaoPrimario, card, rotulo } from "@/app/admin/_componentes/estilos";
 import { criarCodigo } from "@/app/admin/_acoes/codigos";
-import { CODIGO_MAX } from "@/lib/codigos-fisicos";
-import { SLUG_REGEX } from "@/lib/validacao";
+import { CODIGO_MAX, SLUG_REGEX } from "@/lib/codigo-formato";
 
 export default async function NovoCodigoPage() {
   // Só ADMIN cria códigos; CLIENTE recebe 404.

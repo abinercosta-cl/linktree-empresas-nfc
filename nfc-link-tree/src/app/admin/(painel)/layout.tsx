@@ -11,13 +11,14 @@ export default async function PainelLayout({ children }: { children: React.React
   const admin = await exigirAdmin();
 
   return (
-    <div className="relative min-h-[100dvh] w-full bg-[#07090E] text-white overflow-x-clip">
+    <div className="relative min-h-[100dvh] w-full bg-[#07090E] text-white overflow-x-clip [--altura-nav:4rem]">
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute -top-[260px] left-1/2 -translate-x-1/2 w-[640px] h-[640px] rounded-full bg-sky-500/10 blur-[160px]" />
         <div className="absolute inset-0 bg-[radial-gradient(#ffffff08_1px,transparent_1px)] [background-size:24px_24px] opacity-70" />
       </div>
 
-      <header className="relative z-10 border-b border-white/10 bg-[#07090E]/70 backdrop-blur-xl">
+      {/* pt com safe-area: aberto pela tela inicial do iPhone, a barra de status fica por cima da página. */}
+      <header className="relative z-10 border-b border-white/10 bg-[#07090E]/70 backdrop-blur-xl pt-[env(safe-area-inset-top)]">
         <div className="mx-auto max-w-5xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4 min-w-0">
             <Link href="/admin" className="flex items-center gap-2 font-semibold tracking-tight">
@@ -28,6 +29,11 @@ export default async function PainelLayout({ children }: { children: React.React
             </Link>
             {/* Menu do topo só a partir de md; no celular a navegação fica na NavInferior. */}
             <nav className="hidden md:flex items-center gap-1 text-sm">
+              {admin.role === "ADMIN" && (
+                <Link href="/admin/vender" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition">
+                  Vender
+                </Link>
+              )}
               <Link href="/admin" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition">
                 {admin.role === "ADMIN" ? "Empresas" : "Minha empresa"}
               </Link>
@@ -58,8 +64,8 @@ export default async function PainelLayout({ children }: { children: React.React
         </div>
       </header>
 
-      {/* No celular, o espaço de baixo reserva a barra de navegação fixa (64px) e a área do indicador de gestos. */}
-      <main className="relative z-10 mx-auto max-w-5xl px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:py-8">{children}</main>
+      {/* No celular, o espaço de baixo reserva a barra de navegação fixa (--altura-nav) e a área do indicador de gestos. */}
+      <main className="relative z-10 mx-auto max-w-5xl px-4 pt-6 pb-[calc(var(--altura-nav)+2rem+env(safe-area-inset-bottom))] md:py-8">{children}</main>
 
       <NavInferior papel={admin.role} />
     </div>

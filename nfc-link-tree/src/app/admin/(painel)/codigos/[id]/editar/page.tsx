@@ -8,8 +8,8 @@ import BotaoCopiar from "@/app/admin/_componentes/BotaoCopiar";
 import CamposCodigo, { listarOpcoesEmpresa } from "@/app/admin/_componentes/CamposCodigo";
 import SeloAtivo from "@/app/admin/_componentes/SeloAtivo";
 import { ChevronDownIcon } from "@/components/Icons";
-import { LINKS_CODIGO } from "@/lib/codigos-fisicos";
-import { alvoToque, botaoPerigo, botaoPrimario, botaoSecundario, campo, card, rotulo } from "@/app/admin/_componentes/estilos";
+import { LINKS_CODIGO } from "@/lib/codigo-formato";
+import { alvoToque, botaoPerigo, botaoPrimario, botaoSecundario, campo, card, rodapeFixo, rotulo } from "@/app/admin/_componentes/estilos";
 import { alternarAtivoCodigo, atualizarCodigo, desvincularCodigo } from "@/app/admin/_acoes/codigos";
 
 export default async function EditarCodigoPage({ params }: { params: Promise<{ id: string }> }) {
@@ -54,7 +54,7 @@ export default async function EditarCodigoPage({ params }: { params: Promise<{ i
         action={atualizarCodigo}
         mensagemSucesso="Código salvo."
         className={`${card} p-6 flex flex-col gap-5`}
-        classeRodape="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-6 -mb-6 flex flex-col gap-2 rounded-b-3xl border-t border-white/10 bg-[#0C111D] px-6 py-3 md:static md:m-0 md:rounded-none md:border-0 md:bg-transparent md:p-0"
+        classeRodape={`${rodapeFixo} -mx-6 -mb-6 rounded-b-3xl bg-[#0C111D] px-6 md:m-0 md:rounded-none`}
         rodape={
           // No celular Salvar fica à direita, perto do polegar; no desktop vem primeiro, como antes.
           <div className="flex gap-2 md:flex-row-reverse md:justify-end">
@@ -93,15 +93,15 @@ export default async function EditarCodigoPage({ params }: { params: Promise<{ i
           <input
             key={codigo.linkInstagram ?? ""}
             name="linkInstagram"
-            type="url"
             inputMode="url"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
             defaultValue={codigo.linkInstagram ?? ""}
-            placeholder="https://www.instagram.com/perfil"
+            placeholder="@perfil ou https://www.instagram.com/perfil"
             className={campo}
           />
+          <span className="text-xs text-slate-500">Aceita @perfil, que vira o link do perfil.</span>
         </label>
       </AcaoForm>
 

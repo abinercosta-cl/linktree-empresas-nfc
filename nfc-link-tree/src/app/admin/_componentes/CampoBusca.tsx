@@ -1,11 +1,12 @@
 "use client";
 
 import { SearchIcon } from "@/components/Icons";
+import { semAcento } from "@/lib/codigo-formato";
 import { campo } from "./estilos";
 
 // Compara sem diferenciar maiúsculas nem acentos: "cafe" encontra "Café".
 export function normalizarBusca(texto: string): string {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return semAcento(texto).toLowerCase().trim();
 }
 
 export function combinaBusca(busca: string, ...campos: (string | null | undefined)[]): boolean {

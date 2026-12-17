@@ -1,57 +1,18 @@
 import type { TipoCodigo } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { criarPaleta } from "@/lib/paleta";
-import { SLUG_REGEX } from "@/lib/validacao";
+// Formato do código e regras dos links ficam em codigo-formato.ts (sem Prisma,
+// usado também no navegador).
+import { codigoValido, urlPermitida, type RegraLink } from "@/lib/codigo-formato";
 
 // Códigos físicos das plaquinhas de mesa. A plaquinha leva só /r/<codigo>
 // (tag NFC), /r/<codigo>/google e /r/<codigo>/instagram (QRs); o destino é lido
 // do banco a cada acesso, então trocar no painel muda a plaquinha sem reimprimir.
 
-// Mesmo formato do slug de empresa (kebab-case, ex: coringa-01), sem a lista de
-// slugs reservados: o código vive sob /r/ e não colide com rotas do app.
-export const CODIGO_MAX = 60;
-
-export function codigoValido(codigo: string): boolean {
-  return codigo.length >= 2 && codigo.length <= CODIGO_MAX && SLUG_REGEX.test(codigo);
-}
-
 export const TIPOS_CODIGO: Record<TipoCodigo, { nome: string; descricao: string }> = {
   DEDICADO: { nome: "Dedicado", descricao: "impresso para um cliente" },
   CORINGA: { nome: "Coringa", descricao: "avulso, vinculado na venda" },
 };
-
-// Os dois links de cada código: campo no banco e domínios aceitos. Vale o
-// domínio exato ou um subdomínio dele (www.google.com passa; google.com.evil.io
-// e evilgoogle.com não). Usado pelas rotas /r e pela validação do painel.
-export const LINKS_CODIGO = {
-  google: {
-    campo: "linkGoogleAvaliacao",
-    nome: "Link de avaliação no Google",
-    dominios: ["g.page", "google.com", "maps.app.goo.gl", "goo.gl", "search.google.com"],
-  },
-  instagram: {
-    campo: "linkInstagram",
-    nome: "Link do Instagram",
-    dominios: ["instagram.com"],
-  },
-} as const;
-
-export type RegraLink = (typeof LINKS_CODIGO)[keyof typeof LINKS_CODIGO];
-
-// Evita open redirect: os links vão para o celular de quem escaneia a plaquinha.
-// Checado ao salvar no painel E de novo ao redirecionar.
-export function urlPermitida(url: string | null | undefined, dominios: readonly string[]): boolean {
-  if (!url) return false;
-  let u: URL;
-  try {
-    u = new URL(url);
-  } catch {
-    return false;
-  }
-  if (u.protocol !== "https:" || u.username || u.password || u.port) return false;
-  const host = u.hostname.toLowerCase().replace(/\.$/, "");
-  return dominios.some((d) => host === d || host.endsWith(`.${d}`));
-}
 
 type CodigoAtivo = { slugEmpresa: string; linkGoogleAvaliacao: string | null; linkInstagram: string | null };
 

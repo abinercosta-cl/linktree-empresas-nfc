@@ -2,8 +2,8 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import type { EstadoAcao } from "@/lib/validacao";
-import Folha from "./Folha";
-import { botaoPerigo, botaoPrimario, botaoSecundario } from "./estilos";
+import Folha, { BotoesConfirmar } from "./Folha";
+import { caixaErro } from "./estilos";
 
 type Props = {
   action: (estado: EstadoAcao, formData: FormData) => Promise<EstadoAcao>;
@@ -57,7 +57,7 @@ export default function AcaoForm({
   const mensagens = (
     <>
       {estado.erro && (
-        <p role="alert" className="basis-full w-full text-xs text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+        <p role="alert" className={`${caixaErro} basis-full w-full`}>
           {estado.erro}
         </p>
       )}
@@ -96,21 +96,15 @@ export default function AcaoForm({
 
       {confirmar && (
         <Folha aberta={aConfirmar !== null} aoFechar={() => setAConfirmar(null)} titulo={confirmar}>
-          <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
-            <button type="button" onClick={() => setAConfirmar(null)} className={botaoSecundario}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (aConfirmar) enviar(aConfirmar);
-                setAConfirmar(null);
-              }}
-              className={confirmarPerigo ? botaoPerigo : botaoPrimario}
-            >
-              {rotuloConfirmar}
-            </button>
-          </div>
+          <BotoesConfirmar
+            rotulo={rotuloConfirmar}
+            perigo={confirmarPerigo}
+            aoCancelar={() => setAConfirmar(null)}
+            aoConfirmar={() => {
+              if (aConfirmar) enviar(aConfirmar);
+              setAConfirmar(null);
+            }}
+          />
         </Folha>
       )}
     </form>
