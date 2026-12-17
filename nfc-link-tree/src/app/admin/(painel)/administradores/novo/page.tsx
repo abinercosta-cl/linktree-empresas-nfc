@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { exigirPapelAdmin } from "@/lib/admin-sessao";
 import AcaoForm from "@/app/admin/_componentes/AcaoForm";
 import CamposPapel from "@/app/admin/_componentes/CamposPapel";
-import { botaoPrimario, campo, card, rotulo } from "@/app/admin/_componentes/estilos";
+import { alvoToque, botaoPrimario, campo, card, rotulo } from "@/app/admin/_componentes/estilos";
 import { criarAdministrador } from "@/app/admin/_acoes/administradores";
 
 export default async function NovoAdministradorPage() {
@@ -19,7 +19,7 @@ export default async function NovoAdministradorPage() {
   return (
     <div className="flex flex-col gap-6 max-w-md">
       <div>
-        <Link href="/admin/administradores" className="text-xs text-slate-400 hover:text-white">
+        <Link href="/admin/administradores" className={`${alvoToque} text-xs text-slate-400 hover:text-white transition-colors`}>
           ← Voltar para administradores
         </Link>
         <h1 className="text-2xl font-bold tracking-tight mt-1">Novo administrador</h1>

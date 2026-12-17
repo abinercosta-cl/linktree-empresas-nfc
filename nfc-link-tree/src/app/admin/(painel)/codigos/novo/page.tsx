@@ -2,7 +2,8 @@ import Link from "next/link";
 import { exigirPapelAdmin } from "@/lib/admin-sessao";
 import AcaoForm from "@/app/admin/_componentes/AcaoForm";
 import CamposCodigo, { listarOpcoesEmpresa } from "@/app/admin/_componentes/CamposCodigo";
-import { botaoPrimario, campo, card, rotulo } from "@/app/admin/_componentes/estilos";
+import CampoCodigo from "@/app/admin/_componentes/CampoCodigo";
+import { alvoToque, botaoPrimario, card, rotulo } from "@/app/admin/_componentes/estilos";
 import { criarCodigo } from "@/app/admin/_acoes/codigos";
 import { CODIGO_MAX } from "@/lib/codigos-fisicos";
 import { SLUG_REGEX } from "@/lib/validacao";
@@ -15,7 +16,7 @@ export default async function NovoCodigoPage() {
   return (
     <div className="flex flex-col gap-6 max-w-2xl">
       <div>
-        <Link href="/admin/codigos" className="text-xs text-slate-400 hover:text-white">
+        <Link href="/admin/codigos" className={`${alvoToque} text-xs text-slate-400 hover:text-white transition-colors`}>
           ← Voltar para códigos físicos
         </Link>
         <h1 className="text-2xl font-bold tracking-tight mt-1">Novo código</h1>
@@ -27,14 +28,7 @@ export default async function NovoCodigoPage() {
       <AcaoForm action={criarCodigo} className={`${card} p-6 flex flex-col gap-5`}>
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Código</span>
-          <input
-            name="codigo"
-            required
-            maxLength={CODIGO_MAX}
-            pattern={SLUG_REGEX.source.slice(1, -1)}
-            placeholder="ex: auto-car"
-            className={`${campo} font-mono`}
-          />
+          <CampoCodigo maxLength={CODIGO_MAX} pattern={SLUG_REGEX.source.slice(1, -1)} />
           <span className="text-xs text-slate-500">Vai na URL impressa (/r/código) e não pode ser trocado depois.</span>
         </label>
         <CamposCodigo empresas={empresas} />

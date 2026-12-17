@@ -3,6 +3,7 @@ import { exigirAdmin } from "@/lib/admin-sessao";
 import { NfcIcon } from "@/components/Icons";
 import { botaoSecundario } from "@/app/admin/_componentes/estilos";
 import { sair } from "@/app/admin/_acoes/sessao";
+import NavInferior from "@/app/admin/_componentes/NavInferior";
 
 // Layout protegido do painel. O proxy.ts já barra quem não tem sessão; aqui
 // também conferimos no banco que o administrador ainda existe.
@@ -10,7 +11,7 @@ export default async function PainelLayout({ children }: { children: React.React
   const admin = await exigirAdmin();
 
   return (
-    <div className="relative min-h-[100dvh] w-full bg-[#07090E] text-white overflow-x-hidden">
+    <div className="relative min-h-[100dvh] w-full bg-[#07090E] text-white overflow-x-clip">
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute -top-[260px] left-1/2 -translate-x-1/2 w-[640px] h-[640px] rounded-full bg-sky-500/10 blur-[160px]" />
         <div className="absolute inset-0 bg-[radial-gradient(#ffffff08_1px,transparent_1px)] [background-size:24px_24px] opacity-70" />
@@ -23,9 +24,10 @@ export default async function PainelLayout({ children }: { children: React.React
               <span className="w-8 h-8 rounded-xl flex items-center justify-center border border-white/10 bg-sky-500/10 text-sky-400">
                 <NfcIcon className="w-4 h-4" />
               </span>
-              <span className="hidden sm:inline">Painel</span>
+              <span>Painel</span>
             </Link>
-            <nav className="flex items-center gap-1 text-sm">
+            {/* Menu do topo só a partir de md; no celular a navegação fica na NavInferior. */}
+            <nav className="hidden md:flex items-center gap-1 text-sm">
               <Link href="/admin" className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition">
                 {admin.role === "ADMIN" ? "Empresas" : "Minha empresa"}
               </Link>
@@ -47,7 +49,7 @@ export default async function PainelLayout({ children }: { children: React.React
             <span className="text-xs text-slate-400 truncate max-w-[40vw]">
               Olá, <span className="text-slate-100 font-medium">{admin.nome}</span>
             </span>
-            <form action={sair}>
+            <form action={sair} className="hidden md:block">
               <button type="submit" className={`${botaoSecundario} !py-1.5 !px-3 text-xs`}>
                 Sair
               </button>
@@ -56,7 +58,10 @@ export default async function PainelLayout({ children }: { children: React.React
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-5xl px-4 py-8">{children}</main>
+      {/* No celular, o espaço de baixo reserva a barra de navegação fixa (64px) e a área do indicador de gestos. */}
+      <main className="relative z-10 mx-auto max-w-5xl px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:py-8">{children}</main>
+
+      <NavInferior papel={admin.role} />
     </div>
   );
 }

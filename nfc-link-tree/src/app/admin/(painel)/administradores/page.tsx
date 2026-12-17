@@ -44,8 +44,9 @@ export default async function AdministradoresPage() {
           return (
             <li key={admin.id} className={`${card} p-4 flex flex-wrap items-center justify-between gap-3`}>
               <div className="min-w-0">
-                <p className="font-semibold truncate flex items-center gap-2">
-                  {admin.nome}
+                {/* flex-wrap: com nome longo, os selos descem para a linha de baixo em vez de serem cortados. */}
+                <p className="font-semibold flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  <span className="truncate min-w-0 max-w-full">{admin.nome}</span>
                   {ehVoce && <span className={`${selo} border-sky-500/30 bg-sky-500/10 text-sky-300`}>Você</span>}
                   {admin.role === "ADMIN" ? (
                     <span className={`${selo} border-white/10 bg-white/[0.04] text-slate-300`}>Admin Quantum</span>
@@ -66,6 +67,7 @@ export default async function AdministradoresPage() {
                   <AcaoForm
                     action={removerAdministrador}
                     confirmar={`Remover o acesso de ${admin.nome} (${admin.email})?`}
+                    rotuloConfirmar="Remover acesso"
                     className="flex flex-col items-end gap-1"
                   >
                     <input type="hidden" name="id" value={admin.id} />

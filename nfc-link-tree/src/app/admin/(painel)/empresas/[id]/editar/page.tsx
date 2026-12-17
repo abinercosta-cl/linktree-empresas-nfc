@@ -9,6 +9,7 @@ import AcaoForm from "@/app/admin/_componentes/AcaoForm";
 import CampoAvatar from "@/app/admin/_componentes/CampoAvatar";
 import CamposEmpresa from "@/app/admin/_componentes/CamposEmpresa";
 import {
+  alvoToque,
   botaoPerigo,
   botaoPrimario,
   botaoSecundario,
@@ -80,7 +81,7 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           {admin.role === "ADMIN" && (
-            <Link href="/admin" className="text-xs text-slate-400 hover:text-white">
+            <Link href="/admin" className={`${alvoToque} text-xs text-slate-400 hover:text-white transition-colors`}>
               ← Voltar para empresas
             </Link>
           )}
@@ -96,7 +97,7 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
                 href={`/${empresa.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-mono text-sky-400 hover:text-sky-300"
+                className={`${alvoToque} text-xs font-mono text-sky-400 hover:text-sky-300 transition-colors`}
               >
                 /{empresa.slug} ↗
               </a>
@@ -113,6 +114,8 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
                 ? "Desativar esta empresa? A página pública dela passa a responder 404."
                 : "Ativar esta empresa? A página pública volta a ficar disponível."
             }
+            rotuloConfirmar={empresa.ativo ? "Desativar empresa" : "Ativar empresa"}
+            confirmarPerigo={empresa.ativo}
             className="flex flex-col items-end gap-2"
           >
             <input type="hidden" name="id" value={empresa.id} />
@@ -177,14 +180,14 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
                 <input type="hidden" name="id" value={link.id} />
                 <input name="ordem" type="number" min={0} max={9999} defaultValue={link.ordem} aria-label="Ordem" className={`${campo} !w-20`} />
                 <input name="label" required maxLength={120} defaultValue={link.label} aria-label="Texto do link" className={`${campo} flex-1 min-w-40`} />
-                <input name="url" required defaultValue={link.url} aria-label="URL do link" className={`${campo} flex-[2] min-w-56 font-mono text-xs`} />
+                <input name="url" required defaultValue={link.url} aria-label="URL do link" className={`${campo} flex-[2] min-w-56 font-mono`} />
                 <button type="submit" className={`${botaoSecundario} !py-1.5 text-xs`}>
                   Salvar
                 </button>
               </AcaoForm>
-              <AcaoForm action={removerLink} confirmar={`Remover o link "${link.label}"?`} className="flex flex-col items-end">
+              <AcaoForm action={removerLink} confirmar={`Remover o link "${link.label}"?`} rotuloConfirmar="Remover" className="flex flex-col items-end">
                 <input type="hidden" name="id" value={link.id} />
-                <button type="submit" className="text-xs text-red-300/80 hover:text-red-300 cursor-pointer">
+                <button type="submit" className={`${alvoToque} px-1 text-xs text-red-300/80 hover:text-red-300 transition-colors cursor-pointer`}>
                   Remover link
                 </button>
               </AcaoForm>
@@ -198,7 +201,7 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
             <input type="hidden" name="empresaId" value={empresa.id} />
             <input name="ordem" type="number" min={0} max={9999} placeholder="auto" aria-label="Ordem" className={`${campo} !w-20`} />
             <input name="label" required maxLength={120} placeholder="Texto do botão" aria-label="Texto do link" className={`${campo} flex-1 min-w-40`} />
-            <input name="url" required placeholder="https://..." aria-label="URL do link" className={`${campo} flex-[2] min-w-56 font-mono text-xs`} />
+            <input name="url" required placeholder="https://..." aria-label="URL do link" className={`${campo} flex-[2] min-w-56 font-mono`} />
             <button type="submit" className={`${botaoPrimario} !py-1.5 text-xs`}>
               Adicionar
             </button>
@@ -218,14 +221,14 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
               <AcaoForm action={atualizarRedeSocial} mensagemSucesso="Rede social salva." className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={rede.id} />
                 <SeletorRede valor={rede.tipo} />
-                <input name="url" type="url" required defaultValue={rede.url} aria-label="URL da rede social" className={`${campo} flex-1 min-w-56 font-mono text-xs`} />
+                <input name="url" type="url" required defaultValue={rede.url} aria-label="URL da rede social" className={`${campo} flex-1 min-w-56 font-mono`} />
                 <button type="submit" className={`${botaoSecundario} !py-1.5 text-xs`}>
                   Salvar
                 </button>
               </AcaoForm>
-              <AcaoForm action={removerRedeSocial} confirmar={`Remover a rede social ${NOMES_REDE[rede.tipo] ?? rede.tipo}?`} className="flex flex-col items-end">
+              <AcaoForm action={removerRedeSocial} confirmar={`Remover a rede social ${NOMES_REDE[rede.tipo] ?? rede.tipo}?`} rotuloConfirmar="Remover" className="flex flex-col items-end">
                 <input type="hidden" name="id" value={rede.id} />
-                <button type="submit" className="text-xs text-red-300/80 hover:text-red-300 cursor-pointer">
+                <button type="submit" className={`${alvoToque} px-1 text-xs text-red-300/80 hover:text-red-300 transition-colors cursor-pointer`}>
                   Remover rede social
                 </button>
               </AcaoForm>
@@ -238,7 +241,7 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
           <AcaoForm action={adicionarRedeSocial} limparAoSalvar className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="empresaId" value={empresa.id} />
             <SeletorRede />
-            <input name="url" type="url" required placeholder="https://..." aria-label="URL da rede social" className={`${campo} flex-1 min-w-56 font-mono text-xs`} />
+            <input name="url" type="url" required placeholder="https://..." aria-label="URL da rede social" className={`${campo} flex-1 min-w-56 font-mono`} />
             <button type="submit" className={`${botaoPrimario} !py-1.5 text-xs`}>
               Adicionar
             </button>

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { getSiteUrl } from '@/lib/site-url';
 import './globals.css';
@@ -17,6 +17,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: "NFC Link Tree — Quantum",
   description: "Páginas de contato por aproximação NFC",
+};
+
+// viewportFit "cover" deixa a página ir até as bordas do iPhone; as áreas do
+// notch e do indicador de gestos são respeitadas com env(safe-area-inset-*).
+// Sem maximumScale nem userScalable: o zoom com os dedos continua livre.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#07090E',
 };
 
 export default function RootLayout({

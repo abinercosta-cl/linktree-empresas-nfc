@@ -2,7 +2,7 @@ import Link from "next/link";
 import { exigirPapelAdmin } from "@/lib/admin-sessao";
 import AcaoForm from "@/app/admin/_componentes/AcaoForm";
 import CamposEmpresa from "@/app/admin/_componentes/CamposEmpresa";
-import { botaoPrimario, card } from "@/app/admin/_componentes/estilos";
+import { alvoToque, botaoPrimario, card } from "@/app/admin/_componentes/estilos";
 import { criarEmpresa } from "@/app/admin/_acoes/empresas";
 
 export default async function NovaEmpresaPage() {
@@ -12,7 +12,7 @@ export default async function NovaEmpresaPage() {
   return (
     <div className="flex flex-col gap-6 max-w-2xl">
       <div>
-        <Link href="/admin" className="text-xs text-slate-400 hover:text-white">
+        <Link href="/admin" className={`${alvoToque} text-xs text-slate-400 hover:text-white transition-colors`}>
           ← Voltar para empresas
         </Link>
         <h1 className="text-2xl font-bold tracking-tight mt-1">Nova empresa</h1>
